@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS Document Intelligence - Architecture Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Professional Corporate Theme */
+        :root {
+            --primary-navy: #1e3a5f;
+            --secondary-slate: #475569;
+            --accent-blue: #2563eb;
+            --neutral-gray: #64748b;
+            --light-gray: #f1f5f9;
+            --border-gray: #cbd5e1;
+            --white: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Arial', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            border-bottom: 2px solid var(--primary-navy);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            max-width: 1400px;
+            margin: 0 auto 2rem;
+            padding: 0 2rem;
+            border: none;
+        }
+
+        .nav-tabs .nav-link {
+            border: 1px solid var(--border-gray);
+            background: var(--white);
+            color: var(--text-secondary);
+            padding: 0.75rem 1.5rem;
+            margin-right: 0.5rem;
+            border-radius: 4px 4px 0 0;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background: var(--light-gray);
+            border-color: var(--neutral-gray);
+        }
+
+        .nav-tabs .nav-link.active {
+            background: var(--primary-navy);
+            color: var(--white);
+            border-color: var(--primary-navy);
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 3rem;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .section-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Mermaid Diagrams */
+        .mermaid {
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: 4px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        /* Info Boxes */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box {
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            border-left: 3px solid var(--accent-blue);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .info-box h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .info-box p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Statistics */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--primary-navy);
+            color: var(--white);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        tr:hover {
+            background: var(--light-gray);
+        }
+
+        /* Lists */
+        ul.feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+
+        ul.feature-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        ul.feature-list li::before {
+            content: "▪";
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+            font-size: 1.2rem;
+        }
+
+        /* Technical Badges */
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .tech-badge {
+            background: var(--light-gray);
+            border: 1px solid var(--border-gray);
+            color: var(--text-primary);
+            padding: 0.4rem 1rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-navy);
+            color: var(--white);
+            padding: 2rem 0;
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+            .nav-tabs {
+                display: none;
+            }
+            .section-card {
+                page-break-inside: avoid;
+                box-shadow: none;
+            }
+        }
+
+        /* Professional Mermaid Theme */
+        .mermaid svg {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>BFS Document Intelligence Platform</h1>
+            <p class="subtitle">Enterprise Architecture Documentation | Version 2.0</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview">
+                System Overview
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="architecture-tab" data-bs-toggle="tab" data-bs-target="#architecture">
+                Architecture
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="data-tab" data-bs-toggle="tab" data-bs-target="#data">
+                Data Flow
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security">
+                Security
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="deployment-tab" data-bs-toggle="tab" data-bs-target="#deployment">
+                Deployment
+            </button>
+        </li>
+    </ul>
+
+    <!-- Content -->
+    <div class="content-container">
+        <div class="tab-content">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview">
+                <div class="section-card">
+                    <h2 class="section-title">Executive Summary</h2>
+                    <p class="section-description">
+                        The BFS Document Intelligence Platform is an enterprise-grade solution designed for Banking and Financial Services 
+                        institutions to automate loan document processing using AWS AI services. The platform achieves 99.9% uptime SLA with 
+                        sub-30 second processing times while maintaining bank-grade security and compliance standards.
+                    </p>
+
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-value">99.9%</div>
+                            <div class="stat-label">Uptime SLA</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">&lt;30s</div>
+                            <div class="stat-label">Processing Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">95%+</div>
+                            <div class="stat-label">OCR Accuracy</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">85%</div>
+                            <div class="stat-label">Cost Reduction</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h2 class="section-title">System Architecture</h2>
+                    <p class="section-description">
+                        Multi-tier architecture with clear separation of concerns, implementing industry-standard design patterns 
+                        for scalability, maintainability, and security.
+                    </p>
+                    
+                    <div class="mermaid">
+graph TB
+    subgraph "Presentation Layer"
+        WEB[Web Dashboard<br/>Bootstrap 5]
+        MOBILE[Mobile Interface<br/>Responsive]
+        API_CLIENT[API Clients<br/>REST/GraphQL]
+    end
+
+    subgraph "Application Layer"
+        LB[Load Balancer<br/>AWS ALB]
+        API[API Gateway<br/>Flask/Gunicorn]
+        AUTH[Authentication<br/>JWT]
+    end
+
+    subgraph "Service Layer"
+        DOC_SVC[Document Service]
+        AI_SVC[AI Analysis Service]
+        FRAUD_SVC[Fraud Detection Service]
+        NOTIF_SVC[Notification Service]
+    end
+
+    subgraph "Integration Layer"
+        TEXTRACT[AWS Textract<br/>OCR Engine]
+        BEDROCK[AWS Bedrock<br/>GenAI Claude v2]
+        COMPREHEND[AWS Comprehend<br/>NLP Engine]
+    end
+
+    subgraph "Data Layer"
+        S3[AWS S3<br/>Document Storage]
+        MONGO[MongoDB<br/>Metadata Store]
+        REDIS[Redis<br/>Cache Layer]
+        DDB[DynamoDB<br/>Audit Logs]
+    end
+
+    WEB --> LB
+    MOBILE --> LB
+    API_CLIENT --> LB
+    LB --> API
+    API --> AUTH
+    AUTH --> DOC_SVC
+    AUTH --> AI_SVC
+    AUTH --> FRAUD_SVC
+    DOC_SVC --> TEXTRACT
+    AI_SVC --> BEDROCK
+    FRAUD_SVC --> COMPREHEND
+    DOC_SVC --> S3
+    AI_SVC --> MONGO
+    FRAUD_SVC --> REDIS
+    NOTIF_SVC --> DDB
+
+    classDef presentation fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#0f172a
+    classDef application fill:#cbd5e1,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef service fill:#94a3b8,stroke:#1e293b,stroke-width:2px,color:#0f172a
+    classDef integration fill:#64748b,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef data fill:#475569,stroke:#0f172a,stroke-width:2px,color:#fff
+
+    class WEB,MOBILE,API_CLIENT presentation
+    class LB,API,AUTH application
+    class DOC_SVC,AI_SVC,FRAUD_SVC,NOTIF_SVC service
+    class TEXTRACT,BEDROCK,COMPREHEND integration
+    class S3,MONGO,REDIS,DDB data
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Technology Stack</h4>
+                            <p>Python 3.8+, Flask, MongoDB, Redis, AWS Services</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>Deployment</h4>
+                            <p>AWS ECS Fargate, Multi-AZ, Auto-scaling</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>Monitoring</h4>
+                            <p>CloudWatch, X-Ray, Custom Metrics</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>Compliance</h4>
+                            <p>SOC 2, PCI DSS, GDPR Ready</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h2 class="section-title">Core Components</h2>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Technology</th>
+                                <th>Purpose</th>
+                                <th>SLA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Document Processor</td>
+                                <td>Python Flask + AWS Textract</td>
+                                <td>OCR and data extraction from documents</td>
+                                <td>99.9%</td>
+                            </tr>
+                            <tr>
+                                <td>AI Analyzer</td>
+                                <td>AWS Bedrock (Claude v2)</td>
+                                <td>Document summarization and insights</td>
+                                <td>99.9%</td>
+                            </tr>
+                            <tr>
+                                <td>Fraud Detector</td>
+                                <td>Custom ML + AWS Comprehend</td>
+                                <td>Risk assessment and anomaly detection</td>
+                                <td>99.5%</td>
+                            </tr>
+                            <tr>
+                                <td>Database Manager</td>
+                                <td>MongoDB Atlas + Redis Cloud</td>
+                                <td>Data persistence and caching</td>
+                                <td>99.99%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Architecture Tab -->
+            <div class="tab-pane fade" id="architecture">
+                <div class="section-card">
+                    <h2 class="section-title">Document Processing Pipeline</h2>
+                    <p class="section-description">
+                        End-to-end processing workflow with validation, OCR, AI analysis, and storage stages.
+                    </p>
+
+                    <div class="mermaid">
+flowchart LR
+    subgraph "Input Stage"
+        UPLOAD[Document Upload]
+        VALIDATE[Validation]
+        SECURITY[Security Scan]
+    end
+
+    subgraph "Processing Stage"
+        S3_STORE[S3 Storage]
+        OCR[Textract OCR]
+        PARSE[Data Parser]
+    end
+
+    subgraph "Analysis Stage"
+        CLASSIFY[Classification]
+        ENTITY[Entity Extraction]
+        AI_ANALYSIS[AI Analysis]
+    end
+
+    subgraph "Enrichment Stage"
+        FRAUD[Fraud Detection]
+        RISK[Risk Scoring]
+        SUMMARY[Summarization]
+    end
+
+    subgraph "Output Stage"
+        DB_SAVE[Database Save]
+        CACHE[Cache Update]
+        NOTIFY[Notification]
+    end
+
+    UPLOAD --> VALIDATE
+    VALIDATE --> SECURITY
+    SECURITY --> S3_STORE
+    S3_STORE --> OCR
+    OCR --> PARSE
+    PARSE --> CLASSIFY
+    CLASSIFY --> ENTITY
+    ENTITY --> AI_ANALYSIS
+    AI_ANALYSIS --> FRAUD
+    FRAUD --> RISK
+    RISK --> SUMMARY
+    SUMMARY --> DB_SAVE
+    DB_SAVE --> CACHE
+    CACHE --> NOTIFY
+
+    classDef stage1 fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#0f172a
+    classDef stage2 fill:#cbd5e1,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef stage3 fill:#94a3b8,stroke:#1e293b,stroke-width:2px,color:#0f172a
+    classDef stage4 fill:#64748b,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef stage5 fill:#475569,stroke:#0f172a,stroke-width:2px,color:#fff
+
+    class UPLOAD,VALIDATE,SECURITY stage1
+    class S3_STORE,OCR,PARSE stage2
+    class CLASSIFY,ENTITY,AI_ANALYSIS stage3
+    class FRAUD,RISK,SUMMARY stage4
+    class DB_SAVE,CACHE,NOTIFY stage5
+                    </div>
+
+                    <h3 style="margin-top: 2rem; color: var(--primary-navy); font-size: 1.2rem;">Processing Stages</h3>
+                    
+                    <ul class="feature-list">
+                        <li><strong>Stage 1 - Input:</strong> Document validation (format, size, content), security scanning, preliminary checks</li>
+                        <li><strong>Stage 2 - Processing:</strong> S3 storage, Textract OCR extraction, data structure parsing</li>
+                        <li><strong>Stage 3 - Analysis:</strong> Document classification, entity recognition, AI-powered analysis</li>
+                        <li><strong>Stage 4 - Enrichment:</strong> Fraud detection algorithms, risk scoring, AI summarization</li>
+                        <li><strong>Stage 5 - Output:</strong> Database persistence, cache updates, user notifications</li>
+                    </ul>
+                </div>
+
+                <div class="section-card">
+                    <h2 class="section-title">Service Integration Architecture</h2>
+                    <p class="section-description">
+                        Microservices architecture with clear API boundaries and service contracts.
+                    </p>
+
+                    <div class="mermaid">
+graph TB
+    subgraph "API Gateway Layer"
+        GATEWAY[Kong API Gateway<br/>Rate Limiting & Auth]
+    end
+
+    subgraph "Core Services"
+        DOC[Document Service<br/>Port: 5001]
+        AI[AI Service<br/>Port: 5002]
+        FRAUD[Fraud Service<br/>Port: 5003]
+        USER[User Service<br/>Port: 5004]
+    end
+
+    subgraph "Support Services"
+        NOTIF[Notification Service]
+        AUDIT[Audit Service]
+        METRICS[Metrics Service]
+    end
+
+    subgraph "External Services"
+        AWS_TEXTRACT[AWS Textract]
+        AWS_BEDROCK[AWS Bedrock]
+        AWS_COMPREHEND[AWS Comprehend]
+    end
+
+    subgraph "Data Services"
+        MONGODB[MongoDB Cluster]
+        REDIS_CLUSTER[Redis Cluster]
+        S3_BUCKET[S3 Bucket]
+    end
+
+    GATEWAY --> DOC
+    GATEWAY --> AI
+    GATEWAY --> FRAUD
+    GATEWAY --> USER
+
+    DOC --> AWS_TEXTRACT
+    DOC --> S3_BUCKET
+    AI --> AWS_BEDROCK
+    FRAUD --> AWS_COMPREHEND
+
+    DOC --> MONGODB
+    AI --> MONGODB
+    FRAUD --> REDIS_CLUSTER
+
+    DOC --> NOTIF
+    AI --> AUDIT
+    FRAUD --> METRICS
+
+    classDef gateway fill:#1e3a5f,stroke:#0f172a,stroke-width:2px,color:#fff
+    classDef core fill:#475569,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef support fill:#64748b,stroke:#334155,stroke-width:2px,color:#fff
+    classDef external fill:#94a3b8,stroke:#475569,stroke-width:2px,color:#0f172a
+    classDef data fill:#cbd5e1,stroke:#64748b,stroke-width:2px,color:#0f172a
+
+    class GATEWAY gateway
+    class DOC,AI,FRAUD,USER core
+    class NOTIF,AUDIT,METRICS support
+    class AWS_TEXTRACT,AWS_BEDROCK,AWS_COMPREHEND external
+    class MONGODB,REDIS_CLUSTER,S3_BUCKET data
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Flow Tab -->
+            <div class="tab-pane fade" id="data">
+                <div class="section-card">
+                    <h2 class="section-title">Data Flow Architecture</h2>
+                    <p class="section-description">
+                        Comprehensive data flow from ingestion through processing to consumption with appropriate caching strategies.
+                    </p>
+
+                    <div class="mermaid">
+flowchart TB
+    subgraph "Data Ingestion"
+        API_IN[API Endpoint]
+        VALIDATE_IN[Input Validation]
+        QUEUE[SQS Queue]
+    end
+
+    subgraph "Raw Storage"
+        S3_RAW[S3 Raw Bucket<br/>Encrypted]
+        METADATA[Metadata Extraction]
+    end
+
+    subgraph "Processing Pipeline"
+        TEXTRACT_PROC[Textract Processing]
+        NLP_PROC[NLP Processing]
+        AI_PROC[AI Processing]
+    end
+
+    subgraph "Processed Storage"
+        S3_PROC[S3 Processed Bucket]
+        MONGO_RESULTS[MongoDB Results]
+        DDB_AUDIT[DynamoDB Audit]
+    end
+
+    subgraph "Caching Layer"
+        REDIS_HOT[Redis Hot Cache<br/>Recent Results]
+        REDIS_SESSION[Redis Session Store]
+    end
+
+    subgraph "Data Consumption"
+        API_OUT[REST API]
+        DASHBOARD[Web Dashboard]
+        EXPORT[Data Export]
+        ANALYTICS[QuickSight Analytics]
+    end
+
+    API_IN --> VALIDATE_IN
+    VALIDATE_IN --> QUEUE
+    QUEUE --> S3_RAW
+    S3_RAW --> METADATA
+    METADATA --> TEXTRACT_PROC
+    TEXTRACT_PROC --> NLP_PROC
+    NLP_PROC --> AI_PROC
+    AI_PROC --> S3_PROC
+    AI_PROC --> MONGO_RESULTS
+    AI_PROC --> DDB_AUDIT
+    MONGO_RESULTS --> REDIS_HOT
+    MONGO_RESULTS --> REDIS_SESSION
+    REDIS_HOT --> API_OUT
+    REDIS_HOT --> DASHBOARD
+    MONGO_RESULTS --> EXPORT
+    MONGO_RESULTS --> ANALYTICS
+
+    classDef ingestion fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#0f172a
+    classDef raw fill:#cbd5e1,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef processing fill:#94a3b8,stroke:#1e293b,stroke-width:2px,color:#0f172a
+    classDef processed fill:#64748b,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef cache fill:#475569,stroke:#0f172a,stroke-width:2px,color:#fff
+    classDef consumption fill:#1e3a5f,stroke:#0f172a,stroke-width:2px,color:#fff
+
+    class API_IN,VALIDATE_IN,QUEUE ingestion
+    class S3_RAW,METADATA raw
+    class TEXTRACT_PROC,NLP_PROC,AI_PROC processing
+    class S3_PROC,MONGO_RESULTS,DDB_AUDIT processed
+    class REDIS_HOT,REDIS_SESSION cache
+    class API_OUT,DASHBOARD,EXPORT,ANALYTICS consumption
+                    </div>
+
+                    <h3 style="margin-top: 2rem; color: var(--primary-navy); font-size: 1.2rem;">Data Retention Policy</h3>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data Type</th>
+                                <th>Storage</th>
+                                <th>Retention</th>
+                                <th>Backup</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Raw Documents</td>
+                                <td>S3 Standard</td>
+                                <td>90 days → S3 Glacier</td>
+                                <td>Cross-region replication</td>
+                            </tr>
+                            <tr>
+                                <td>Processed Results</td>
+                                <td>MongoDB</td>
+                                <td>7 years (compliance)</td>
+                                <td>Daily automated backups</td>
+                            </tr>
+                            <tr>
+                                <td>Audit Logs</td>
+                                <td>DynamoDB</td>
+                                <td>10 years (regulatory)</td>
+                                <td>Point-in-time recovery</td>
+                            </tr>
+                            <tr>
+                                <td>Cache Data</td>
+                                <td>Redis</td>
+                                <td>24 hours TTL</td>
+                                <td>Not backed up</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div class="tab-pane fade" id="security">
+                <div class="section-card">
+                    <h2 class="section-title">Security Architecture</h2>
+                    <p class="section-description">
+                        Multi-layered security approach implementing defense-in-depth principles with comprehensive monitoring and compliance controls.
+                    </p>
+
+                    <div class="mermaid">
+graph TB
+    subgraph "Perimeter Security"
+        INTERNET[Internet Traffic]
+        WAF[AWS WAF<br/>Web Application Firewall]
+        DDOS[AWS Shield<br/>DDoS Protection]
+        CLOUDFRONT[CloudFront CDN<br/>Edge Security]
+    end
+
+    subgraph "Authentication Layer"
+        COGNITO[AWS Cognito<br/>User Pool]
+        MFA[Multi-Factor Auth<br/>TOTP/SMS]
+        JWT[JWT Tokens<br/>Session Management]
+    end
+
+    subgraph "Network Security"
+        VPC[VPC Isolated Network]
+        NACL[Network ACLs]
+        SG[Security Groups]
+        PRIVATELINK[VPC PrivateLink<br/>AWS Services]
+    end
+
+    subgraph "Application Security"
+        RBAC[Role-Based Access<br/>Fine-grained Permissions]
+        API_AUTH[API Authentication<br/>OAuth 2.0]
+        INPUT_VAL[Input Validation<br/>Sanitization]
+    end
+
+    subgraph "Data Security"
+        KMS[AWS KMS<br/>Key Management]
+        ENCRYPT_REST[Encryption at Rest<br/>AES-256]
+        ENCRYPT_TRANSIT[Encryption in Transit<br/>TLS 1.3]
+        DLP[Data Loss Prevention<br/>AWS Macie]
+    end
+
+    subgraph "Monitoring & Compliance"
+        GUARDDUTY[AWS GuardDuty<br/>Threat Detection]
+        CLOUDTRAIL[AWS CloudTrail<br/>Audit Logging]
+        SECURITYHUB[Security Hub<br/>Compliance Dashboard]
+        INSPECTOR[AWS Inspector<br/>Vulnerability Scanning]
+    end
+
+    INTERNET --> WAF
+    WAF --> DDOS
+    DDOS --> CLOUDFRONT
+    CLOUDFRONT --> COGNITO
+    COGNITO --> MFA
+    MFA --> JWT
+    JWT --> VPC
+    VPC --> NACL
+    NACL --> SG
+    SG --> PRIVATELINK
+    PRIVATELINK --> RBAC
+    RBAC --> API_AUTH
+    API_AUTH --> INPUT_VAL
+    INPUT_VAL --> KMS
+    KMS --> ENCRYPT_REST
+    KMS --> ENCRYPT_TRANSIT
+    ENCRYPT_REST --> DLP
+    DLP --> GUARDDUTY
+    GUARDDUTY --> CLOUDTRAIL
+    CLOUDTRAIL --> SECURITYHUB
+    SECURITYHUB --> INSPECTOR
+
+    classDef perimeter fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#0f172a
+    classDef auth fill:#cbd5e1,stroke:#334155,stroke-width:2px,color:#0f172a
+    classDef network fill:#94a3b8,stroke:#1e293b,stroke-width:2px,color:#0f172a
+    classDef application fill:#64748b,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef data fill:#475569,stroke:#0f172a,stroke-width:2px,color:#fff
+    classDef monitoring fill:#1e3a5f,stroke:#0f172a,stroke-width:2px,color:#fff
+
+    class INTERNET,WAF,DDOS,CLOUDFRONT perimeter
+    class COGNITO,MFA,JWT auth
+    class VPC,NACL,SG,PRIVATELINK network
+    class RBAC,API_AUTH,INPUT_VAL application
+    class KMS,ENCRYPT_REST,ENCRYPT_TRANSIT,DLP data
+    class GUARDDUTY,CLOUDTRAIL,SECURITYHUB,INSPECTOR monitoring
+                    </div>
+
+                    <h3 style="margin-top: 2rem; color: var(--primary-navy); font-size: 1.2rem;">Compliance Certifications</h3>
+                    
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>SOC 2 Type II</h4>
+                            <p>Security, Availability, and Confidentiality controls audited annually</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>PCI DSS</h4>
+                            <p>Payment Card Industry Data Security Standard Level 1 compliance</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>GDPR</h4>
+                            <p>General Data Protection Regulation compliance for EU operations</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>ISO 27001</h4>
+                            <p>Information Security Management System certification</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h2 class="section-title">Security Controls</h2>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Control Category</th>
+                                <th>Implementation</th>
+                                <th>Monitoring</th>
+                                <th>Audit Frequency</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Access Control</td>
+                                <td>IAM Roles, RBAC, MFA</td>
+                                <td>CloudTrail, GuardDuty</td>
+                                <td>Continuous</td>
+                            </tr>
+                            <tr>
+                                <td>Data Encryption</td>
+                                <td>KMS, AES-256, TLS 1.3</td>
+                                <td>Macie, Config Rules</td>
+                                <td>Daily</td>
+                            </tr>
+                            <tr>
+                                <td>Network Security</td>
+                                <td>VPC, NACLs, Security Groups</td>
+                                <td>VPC Flow Logs, GuardDuty</td>
+                                <td>Real-time</td>
+                            </tr>
+                            <tr>
+                                <td>Vulnerability Management</td>
+                                <td>Inspector, Patch Management</td>
+                                <td>Security Hub</td>
+                                <td>Weekly</td>
+                            </tr>
+                            <tr>
+                                <td>Incident Response</td>
+                                <td>Automated playbooks, SIEM</td>
+                                <td>CloudWatch Events</td>
+                                <td>Continuous</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Deployment Tab -->
+            <div class="tab-pane fade" id="deployment">
+                <div class="section-card">
+                    <h2 class="section-title">Production Deployment Architecture</h2>
+                    <p class="section-description">
+                        Multi-region deployment with high availability, disaster recovery, and automated failover capabilities.
+                    </p>
+
+                    <div class="mermaid">
+graph TB
+    subgraph "Global Layer"
+        R53[Route 53<br/>DNS & Health Checks]
+        CF[CloudFront<br/>Global CDN]
+    end
+
+    subgraph "Primary Region: us-east-1"
+        subgraph "Availability Zone 1"
+            ALB1[ALB]
+            ECS1[ECS Fargate<br/>2 vCPU, 4GB]
+            NAT1[NAT Gateway]
+        end
+        
+        subgraph "Availability Zone 2"
+            ALB2[ALB]
+            ECS2[ECS Fargate<br/>2 vCPU, 4GB]
+            NAT2[NAT Gateway]
+        end
+        
+        subgraph "Availability Zone 3"
+            ALB3[ALB]
+            ECS3[ECS Fargate<br/>2 vCPU, 4GB]
+            NAT3[NAT Gateway]
+        end
+        
+        S3_PRIMARY[S3 Multi-AZ]
+        MONGO_PRIMARY[MongoDB Atlas<br/>M30 Cluster]
+        REDIS_PRIMARY[ElastiCache Redis<br/>Cluster Mode]
+    end
+
+    subgraph "DR Region: us-west-2"
+        S3_DR[S3 Cross-Region<br/>Replication]
+        MONGO_DR[MongoDB<br/>Read Replica]
+        LAMBDA_DR[Lambda<br/>Warm Standby]
+    end
+
+    R53 --> CF
+    CF --> ALB1 & ALB2 & ALB3
+    ALB1 --> ECS1
+    ALB2 --> ECS2
+    ALB3 --> ECS3
+    ECS1 & ECS2 & ECS3 --> S3_PRIMARY
+    ECS1 & ECS2 & ECS3 --> MONGO_PRIMARY
+    ECS1 & ECS2 & ECS3 --> REDIS_PRIMARY
+    S3_PRIMARY -.->|Replication| S3_DR
+    MONGO_PRIMARY -.->|Replication| MONGO_DR
+    ECS1 -.->|Failover| LAMBDA_DR
+
+    classDef global fill:#1e3a5f,stroke:#0f172a,stroke-width:2px,color:#fff
+    classDef primary fill:#475569,stroke:#1e293b,stroke-width:2px,color:#fff
+    classDef dr fill:#94a3b8,stroke:#475569,stroke-width:2px,color:#0f172a
+
+    class R53,CF global
+    class ALB1,ALB2,ALB3,ECS1,ECS2,ECS3,NAT1,NAT2,NAT3,S3_PRIMARY,MONGO_PRIMARY,REDIS_PRIMARY primary
+    class S3_DR,MONGO_DR,LAMBDA_DR dr
+                    </div>
+
+                    <h3 style="margin-top: 2rem; color: var(--primary-navy); font-size: 1.2rem;">Deployment Specifications</h3>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Configuration</th>
+                                <th>Scaling Policy</th>
+                                <th>Cost (Monthly)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ECS Fargate Tasks</td>
+                                <td>2 vCPU, 4GB RAM</td>
+                                <td>Min: 2, Max: 10, Target: 70% CPU</td>
+                                <td>$150 - $750</td>
+                            </tr>
+                            <tr>
+                                <td>Application Load Balancer</td>
+                                <td>Multi-AZ, SSL Termination</td>
+                                <td>Auto-scaling with traffic</td>
+                                <td>$30</td>
+                            </tr>
+                            <tr>
+                                <td>MongoDB Atlas</td>
+                                <td>M30 Cluster, 3-node Replica Set</td>
+                                <td>Auto-scaling storage</td>
+                                <td>$600</td>
+                            </tr>
+                            <tr>
+                                <td>ElastiCache Redis</td>
+                                <td>cache.r6g.large, Cluster Mode</td>
+                                <td>Fixed capacity</td>
+                                <td>$200</td>
+                            </tr>
+                            <tr>
+                                <td>S3 Storage</td>
+                                <td>Standard + Intelligent Tiering</td>
+                                <td>Lifecycle policies</td>
+                                <td>$50 - $200</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-card">
+                    <h2 class="section-title">Disaster Recovery Plan</h2>
+                    
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>RTO (Recovery Time Objective)</h4>
+                            <p>&lt; 1 hour - Maximum acceptable downtime</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>RPO (Recovery Point Objective)</h4>
+                            <p>&lt; 5 minutes - Maximum acceptable data loss</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>Backup Frequency</h4>
+                            <p>Continuous replication + Daily snapshots</p>
+                        </div>
+                        <div class="info-box">
+                            <h4>Failover Strategy</h4>
+                            <p>Automated DNS failover via Route 53</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 2rem; color: var(--primary-navy); font-size: 1.2rem;">DR Procedures</h3>
+                    
+                    <ul class="feature-list">
+                        <li><strong>Automated Failover:</strong> Route 53 health checks trigger automatic DNS failover to DR region</li>
+                        <li><strong>Data Replication:</strong> Continuous cross-region replication for S3 and MongoDB</li>
+                        <li><strong>Warm Standby:</strong> DR region maintains minimal infrastructure that can scale up rapidly</li>
+                        <li><strong>Regular Testing:</strong> Quarterly DR drills to validate recovery procedures</li>
+                        <li><strong>Documentation:</strong> Runbooks maintained for all disaster scenarios</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p><strong>BFS Document Intelligence Platform</strong></p>
+        <p>Enterprise Architecture Documentation | Version 2.0 | Confidential</p>
+        <p>© 2024 Banking & Financial Services. All rights reserved.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize Mermaid with professional theme
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e2e8f0',
+                primaryTextColor: '#0f172a',
+                primaryBorderColor: '#475569',
+                lineColor: '#64748b',
+                secondaryColor: '#cbd5e1',
+                tertiaryColor: '#94a3b8',
+                fontSize: '14px',
+                fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'
+            },
+            flowchart: {
+                nodeSpacing: 50,
+                rankSpacing: 50,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

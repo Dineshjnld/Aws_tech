@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS Document Intelligence Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .dashboard-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .risk-high { color: #dc3545; }
+        .risk-medium { color: #ffc107; }
+        .risk-low { color: #28a745; }
+        
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background-color: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        
+        .document-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .document-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .processing-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-processing { background-color: #fff3cd; color: #856404; }
+        .status-completed { background-color: #d1ecf1; color: #0c5460; }
+        .status-error { background-color: #f8d7da; color: #721c24; }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            min-height: calc(100vh - 56px);
+            color: white;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .content-area {
+            background-color: #f8f9fa;
+            min-height: calc(100vh - 56px);
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-file-invoice-dollar me-2"></i>
+                BFS Document Intelligence
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle"></i> Loan Officer
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <nav class="nav flex-column pt-3">
+                    <a class="nav-link active" href="#dashboard" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#upload" onclick="showSection('upload')">
+                        <i class="fas fa-cloud-upload-alt me-2"></i> Upload Documents
+                    </a>
+                    <a class="nav-link" href="#documents" onclick="showSection('documents')">
+                        <i class="fas fa-file-alt me-2"></i> Document Library
+                    </a>
+                    <a class="nav-link" href="#analysis" onclick="showSection('analysis')">
+                        <i class="fas fa-chart-line me-2"></i> AI Analysis
+                    </a>
+                    <a class="nav-link" href="#fraud" onclick="showSection('fraud')">
+                        <i class="fas fa-shield-alt me-2"></i> Fraud Detection
+                    </a>
+                    <a class="nav-link" href="#search" onclick="showSection('search')">
+                        <i class="fas fa-search me-2"></i> Smart Search
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 content-area">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section p-4">
+                    <h2 class="mb-4">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Processing Dashboard
+                    </h2>
+
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalDocuments">0</div>
+                                <div class="stat-label">Total Documents</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="processedToday">0</div>
+                                <div class="stat-label">Processed Today</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="avgConfidence">0%</div>
+                                <div class="stat-label">Avg Confidence</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number risk-high" id="highRiskCount">0</div>
+                                <div class="stat-label">High Risk Items</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5 class="mb-3">Document Types</h5>
+                                <canvas id="documentTypesChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5 class="mb-3">Risk Distribution</h5>
+                                <canvas id="riskDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="chart-container">
+                                <h5 class="mb-3">Processing Trends (Last 7 Days)</h5>
+                                <canvas id="processingTrendsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Section -->
+                <div id="upload" class="section p-4" style="display: none;">
+                    <h2 class="mb-4">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        Upload Documents
+                    </h2>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                                <h4>Drag & Drop Documents Here</h4>
+                                <p class="text-muted">or click to browse files</p>
+                                <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff" style="display: none;">
+                                <button class="btn btn-primary mt-3" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Browse Files
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Supported Formats</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li><i class="fas fa-file-pdf text-danger me-2"></i>PDF Documents</li>
+                                        <li><i class="fas fa-file-image text-info me-2"></i>JPEG/JPG Images</li>
+                                        <li><i class="fas fa-file-image text-info me-2"></i>PNG Images</li>
+                                        <li><i class="fas fa-file-image text-info me-2"></i>TIFF Images</li>
+                                    </ul>
+                                    <small class="text-muted">Maximum file size: 50MB</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="uploadProgress" class="mt-4" style="display: none;">
+                        <h5>Upload Progress</h5>
+                        <div id="progressList"></div>
+                    </div>
+                </div>
+
+                <!-- Document Library Section -->
+                <div id="documents" class="section p-4" style="display: none;">
+                    <h2 class="mb-4">
+                        <i class="fas fa-file-alt me-2"></i>
+                        Document Library
+                    </h2>
+
+                    <!-- Search and Filter -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Search documents..." id="documentSearch">
+                                <button class="btn btn-outline-primary" onclick="searchDocuments()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="documentTypeFilter">
+                                <option value="">All Document Types</option>
+                                <option value="income_certificate">Income Certificate</option>
+                                <option value="bank_statement">Bank Statement</option>
+                                <option value="identity_proof">Identity Proof</option>
+                                <option value="tax_return">Tax Return</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="riskLevelFilter">
+                                <option value="">All Risk Levels</option>
+                                <option value="low">Low Risk</option>
+                                <option value="medium">Medium Risk</option>
+                                <option value="high">High Risk</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Document List -->
+                    <div id="documentList">
+                        <!-- Documents will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- AI Analysis Section -->
+                <div id="analysis" class="section p-4" style="display: none;">
+                    <h2 class="mb-4">
+                        <i class="fas fa-chart-line me-2"></i>
+                        AI Analysis Results
+                    </h2>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" placeholder="Enter document ID for analysis..." id="analysisDocumentId">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary" onclick="analyzeDocument()">
+                                <i class="fas fa-brain me-2"></i>Analyze Document
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="analysisResults" class="mt-4">
+                        <!-- Analysis results will appear here -->
+                    </div>
+                </div>
+
+                <!-- Fraud Detection Section -->
+                <div id="fraud" class="section p-4" style="display: none;">
+                    <h2 class="mb-4">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Fraud Detection
+                    </h2>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Advanced fraud detection uses machine learning algorithms to identify suspicious patterns and anomalies in documents.
+                    </div>
+
+                    <div id="fraudDetectionResults">
+                        <!-- Fraud detection results will appear here -->
+                    </div>
+                </div>
+
+                <!-- Smart Search Section -->
+                <div id="search" class="section p-4" style="display: none;">
+                    <h2 class="mb-4">
+                        <i class="fas fa-search me-2"></i>
+                        Smart Search
+                    </h2>
+
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-lg" 
+                                       placeholder="Ask questions about your documents... (e.g., 'Show me all high-risk income certificates')" 
+                                       id="smartSearchQuery">
+                                <button class="btn btn-primary btn-lg" onclick="performSmartSearch()">
+                                    <i class="fas fa-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Sample Queries</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="setSearchQuery('Show me documents with salary above 50000')">
+                                            High salary documents
+                                        </button>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="setSearchQuery('Find all flagged bank statements')">
+                                            Flagged bank statements
+                                        </button>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="setSearchQuery('Documents with low confidence scores')">
+                                            Low confidence documents
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div id="searchResults">
+                                <!-- Search results will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

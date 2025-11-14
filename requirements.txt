@@ -1,0 +1,40 @@
+# AWS SDK and Services
+boto3
+awscli
+
+# Web Framework
+flask
+flask-cors
+gunicorn
+
+# Document Processing
+PyPDF2
+Pillow
+python-multipart
+
+# Data Processing
+pandas
+numpy
+jsonschema
+
+# AI/ML Libraries
+scikit-learn
+transformers
+
+# Database
+pymongo
+redis
+
+# Monitoring and Logging
+structlog
+prometheus-client
+
+# Authentication
+pyjwt
+cryptography
+
+# Development
+pytest
+black
+flake8
+python-dotenv

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS Document Intelligence - Visualization Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .hub-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #666;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .viz-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .viz-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667EEA, #764BA2);
+        }
+
+        .viz-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .viz-card .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .viz-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .viz-card p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .viz-card .features {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .viz-card .features li {
+            padding: 8px 0;
+            color: #555;
+        }
+
+        .viz-card .features li i {
+            color: #667EEA;
+            margin-right: 10px;
+        }
+
+        .btn-launch {
+            display: inline-block;
+            background: linear-gradient(135deg, #667EEA, #764BA2);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-launch:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+
+        .badge-recommended {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #F093FB, #F5576C);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .docs-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .docs-section h2 {
+            color: #667EEA;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .doc-link {
+            display: block;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667EEA;
+        }
+
+        .doc-link:hover {
+            background: #e9ecef;
+            transform: translateX(10px);
+            color: #667EEA;
+        }
+
+        .doc-link i {
+            margin-right: 15px;
+            color: #667EEA;
+        }
+    </style>
+</head>
+<body>
+    <div class="hub-container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1><i class="fas fa-brain"></i> Visualization Hub</h1>
+            <p>Choose the perfect visualization for your audience</p>
+        </div>
+
+        <!-- Visualization Cards -->
+        <div class="card-grid">
+            <!-- Interactive Architecture -->
+            <div class="viz-card">
+                <span class="badge-recommended">⭐ Recommended</span>
+                <div class="icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h3>Interactive Architecture</h3>
+                <p>Modern, animated web interface with tabbed navigation and live metrics</p>
+                <ul class="features">
+                    <li><i class="fas fa-check-circle"></i> 4 interactive tabs</li>
+                    <li><i class="fas fa-check-circle"></i> Beautiful animations</li>
+                    <li><i class="fas fa-check-circle"></i> Performance metrics</li>
+                    <li><i class="fas fa-check-circle"></i> Mobile responsive</li>
+                </ul>
+                <p><strong>Best For:</strong> Demos, workshops, technical presentations</p>
+                <a href="/interactive-architecture" class="btn-launch">
+                    <i class="fas fa-rocket"></i> Launch Interactive View
+                </a>
+            </div>
+
+            <!-- Presentation Deck -->
+            <div class="viz-card">
+                <div class="icon">
+                    <i class="fas fa-file-powerpoint"></i>
+                </div>
+                <h3>Presentation Deck</h3>
+                <p>PDF-ready slide deck with 13 professional slides for executive presentations</p>
+                <ul class="features">
+                    <li><i class="fas fa-check-circle"></i> 13 detailed slides</li>
+                    <li><i class="fas fa-check-circle"></i> Print-optimized</li>
+                    <li><i class="fas fa-check-circle"></i> Keyboard navigation</li>
+                    <li><i class="fas fa-check-circle"></i> Cost & ROI analysis</li>
+                </ul>
+                <p><strong>Best For:</strong> Executive meetings, board presentations, proposals</p>
+                <a href="/presentation" class="btn-launch">
+                    <i class="fas fa-play-circle"></i> Open Presentation
+                </a>
+            </div>
+
+            <!-- Main Dashboard -->
+            <div class="viz-card">
+                <div class="icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h3>Live Dashboard</h3>
+                <p>Real-time document processing interface for loan officers</p>
+                <ul class="features">
+                    <li><i class="fas fa-check-circle"></i> Upload documents</li>
+                    <li><i class="fas fa-check-circle"></i> Real-time processing</li>
+                    <li><i class="fas fa-check-circle"></i> AI analysis results</li>
+                    <li><i class="fas fa-check-circle"></i> Analytics dashboard</li>
+                </ul>
+                <p><strong>Best For:</strong> Daily operations, live demos, actual processing</p>
+                <a href="/" class="btn-launch">
+                    <i class="fas fa-desktop"></i> Open Dashboard
+                </a>
+            </div>
+
+            <!-- Architecture Diagrams -->
+            <div class="viz-card">
+                <div class="icon">
+                    <i class="fas fa-sitemap"></i>
+                </div>
+                <h3>Architecture Diagrams</h3>
+                <p>Comprehensive Mermaid diagram collection with 10 different views</p>
+                <ul class="features">
+                    <li><i class="fas fa-check-circle"></i> 10 diagram types</li>
+                    <li><i class="fas fa-check-circle"></i> GitHub-compatible</li>
+                    <li><i class="fas fa-check-circle"></i> Detailed annotations</li>
+                    <li><i class="fas fa-check-circle"></i> Multiple perspectives</li>
+                </ul>
+                <p><strong>Best For:</strong> Technical docs, developer onboarding, reviews</p>
+                <a href="/architecture" class="btn-launch">
+                    <i class="fas fa-book"></i> View Diagrams
+                </a>
+            </div>
+        </div>
+
+        <!-- Documentation Section -->
+        <div class="docs-section">
+            <h2><i class="fas fa-book-open"></i> Documentation & Guides</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <a href="/docs/VISUALIZATION_GUIDE.md" class="doc-link">
+                        <i class="fas fa-map"></i>
+                        <strong>Visualization Guide</strong> - Complete usage instructions
+                    </a>
+                    <a href="/docs/VISUALIZATION_SUMMARY.md" class="doc-link">
+                        <i class="fas fa-list"></i>
+                        <strong>Asset Summary</strong> - Overview of all visualization files
+                    </a>
+                    <a href="/docs/DEMO_GUIDE.md" class="doc-link">
+                        <i class="fas fa-video"></i>
+                        <strong>Demo Guide</strong> - Step-by-step demo walkthrough
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="/docs/architecture_diagrams_enhanced.md" class="doc-link">
+                        <i class="fas fa-diagram-project"></i>
+                        <strong>Enhanced Diagrams</strong> - All 10 Mermaid diagrams
+                    </a>
+                    <a href="/docs/README.md" class="doc-link">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Docs README</strong> - Documentation overview
+                    </a>
+                    <a href="/README.md" class="doc-link">
+                        <i class="fas fa-home"></i>
+                        <strong>Main README</strong> - Project documentation
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="docs-section" style="margin-top: 30px;">
+            <h2><i class="fas fa-lightbulb"></i> Quick Tips</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <h4 style="color: #667EEA;"><i class="fas fa-users"></i> For Executives</h4>
+                    <p>Start with <strong>Presentation Deck</strong> → Slides 2, 8, 11 (Summary, ROI, Metrics)</p>
+                </div>
+                <div class="col-md-4">
+                    <h4 style="color: #667EEA;"><i class="fas fa-code"></i> For Developers</h4>
+                    <p>Check <strong>Interactive Architecture</strong> → All tabs + Enhanced Diagrams</p>
+                </div>
+                <div class="col-md-4">
+                    <h4 style="color: #667EEA;"><i class="fas fa-chart-line"></i> For Sales</h4>
+                    <p>Use <strong>Interactive Architecture</strong> → Overview tab + Live Dashboard demo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; color: white; margin-top: 40px; padding: 20px;">
+            <p style="font-size: 1.1rem;">
+                <i class="fas fa-heart"></i> Built with Mermaid.js, Bootstrap 5, and AWS AI Services
+            </p>
+            <p>
+                <a href="mailto:architecture-team@company.com" style="color: white; text-decoration: none;">
+                    <i class="fas fa-envelope"></i> architecture-team@company.com
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
